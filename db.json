@@ -1,0 +1,77 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Admin User",
+      "email": "admin@riwi.com",
+      "password": "admin123",
+      "role": "admin"
+    },
+    {
+      "id": "2",
+      "name": "Coder User",
+      "email": "coder@riwi.com",
+      "password": "coder123",
+      "role": "coder"
+    },
+    {
+      "id": "3",
+      "name": "Pepe",
+      "email": "coder2@riwi.com",
+      "password": "coder1233",
+      "role": "coder"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "1",
+      "title": "Set up project",
+      "description": "Initial setup of the Kanban project",
+      "status": "todo",
+      "userId": 2
+    },
+    {
+      "id": "2",
+      "title": "Design Review",
+      "description": "Review the board and login designs",
+      "status": "in review",
+      "userId": 2
+    },
+    {
+      "title": "hacer el drag and drop",
+      "description": "Hacer esa vaina que despues joden por no hacerlo ",
+      "status": "todo",
+      "userId": 1,
+      "id": "bqL3BpoBRfk"
+    },
+    {
+      "title": "adsfasf",
+      "description": "afasfsaf",
+      "status": "in progress",
+      "userId": 2,
+      "id": "6cfURr56MJM"
+    },
+    {
+      "title": "FGSESD",
+      "description": "SDHGSFHFDA",
+      "status": "done",
+      "userId": 1,
+      "id": "VGtbp8kuAZY"
+    },
+    {
+      "title": "asdasd",
+      "description": "sasad",
+      "status": "todo",
+      "userId": 1,
+      "id": "Z_4FZJp8hog"
+    },
+    {
+      "title": "asdad",
+      "description": "asdasdsad",
+      "status": "todo",
+      "userId": 3,
+      "id": "P6CXydDbJCQ"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
