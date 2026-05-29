@@ -20,6 +20,13 @@
       "email": "coder2@riwi.com",
       "password": "coder1233",
       "role": "coder"
+    },
+    {
+      "name": "frank",
+      "email": "frank@riwi.com",
+      "role": "coder",
+      "password": "frank123",
+      "id": "4fXmhSFtztk"
     }
   ],
   "tasks": [
@@ -69,8 +76,22 @@
       "title": "asdad",
       "description": "asdasdsad",
       "status": "todo",
-      "userId": 3,
+      "userId": "4fXmhSFtztk",
       "id": "P6CXydDbJCQ"
+    },
+    {
+      "title": "planeamiento de todo",
+      "description": "SDFSDF",
+      "status": "in progress",
+      "userId": "4fXmhSFtztk",
+      "id": "_y4Jb60nHKM"
+    },
+    {
+      "title": "valdiar",
+      "description": "asdfsadfgad",
+      "status": "done",
+      "userId": "4fXmhSFtztk",
+      "id": "WV79DQEa9CQ"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

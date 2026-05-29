@@ -1,7 +1,9 @@
 import loginHtml from './views/login.html?raw';
 import boardHtml from './views/board.html?raw';
+import usersHtml from './views/users.html?raw';
 import { setupAuth, getCurrentUser } from './auth.js';
 import { setupBoard } from './kanban.js';
+import { setupUsers } from './users.js';
 
 const app = document.getElementById('app');
 
@@ -46,6 +48,15 @@ class Router {
       document.body.className = extractBodyClasses(boardHtml);
       app.innerHTML = extractBodyContent(boardHtml);
       await setupBoard(this);
+    }
+    else if (hash === '#/users') {
+      if (!user || user.role !== 'admin') {
+        this.navigate('#/board');
+        return;
+      }
+      document.body.className = extractBodyClasses(usersHtml);
+      app.innerHTML = extractBodyContent(usersHtml);
+      await setupUsers(this);
     }
   }
 }

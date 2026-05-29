@@ -16,6 +16,15 @@ export async function getUsers() {
   return res.json();
 }
 
+export async function createUser(user) {
+  const res = await fetch(`${API_URL}/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(user)
+  });
+  return res.json();
+}
+
 export async function createTask(task) {
   const res = await fetch(`${API_URL}/tasks`, {
     method: 'POST',
@@ -32,4 +41,20 @@ export async function updateTask(id, updates) {
     body: JSON.stringify(updates)
   });
   return res.json();
+}
+
+export async function updateUser(id, updates) {
+  const res = await fetch(`${API_URL}/users/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates)
+  });
+  return res.json();
+}
+
+export async function deleteUser(id) {
+  const res = await fetch(`${API_URL}/users/${id}`, {
+    method: 'DELETE'
+  });
+  return res.ok;
 }

@@ -19,10 +19,15 @@ export async function setupBoard(router) {
 
   // Configure 'New Task' button based on role
   const asideBtn = document.querySelector('aside button');
+  const navUsers = document.getElementById('nav-users');
+  
   if (user.role === 'admin') {
     if (asideBtn) {
       asideBtn.innerHTML = '<span class="material-symbols-outlined" data-icon="add">add</span> New Task';
       asideBtn.onclick = () => openTaskModal();
+    }
+    if (navUsers) {
+      navUsers.classList.remove('hidden');
     }
   } else {
     if (asideBtn) asideBtn.style.display = 'none';
@@ -73,8 +78,8 @@ async function renderTasks() {
   });
   
   tasks.forEach(task => {
-    // Manually join user
-    task.user = users.find(u => u.id == task.userId);
+    // Manually join user - Convert both to string to avoid type mismatches
+    task.user = users.find(u => u.id.toString() == task.userId.toString());
     
     const canEdit = user.role === 'admin' || (user.role === 'coder' && task.userId == user.id);
     
@@ -192,7 +197,7 @@ async function openTaskModal(task = null) {
     
     let userId = task ? task.userId : user.id;
     if (canEditAssignee) {
-      userId = parseInt(document.getElementById('t-user').value);
+      userId = document.getElementById('t-user').value;
     }
     
     if (isEdit) {
