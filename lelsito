@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUD SPA — Aprende lo básico</title>
+  <style>
+    /* ─── VARIABLES GLOBALES ─────────────────────────────────────────────────── */
+    :root {
+      --bg: #f4f1eb;
+      --surface: #ffffff;
+      --border: #d9d4c7;
+      --text: #1a1a1a;
+      --muted: #6b6560;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --success: #16a34a;
+      --success-light: #f0fdf4;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(0,0,0,0.08);
+      --font: 'Georgia', serif;
+      --mono: 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      grid-template-rows: auto 1fr;
+    }
+
+    /* ─── CABECERA ────────────────────────────────────────────────────────────── */
+    header {
+      grid-column: 1 / -1;
+      background: var(--text);
+      color: #fff;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.3rem; font-weight: normal; letter-spacing: -0.02em; }
+    header span { font-size: 0.85rem; color: #aaa; font-family: var(--mono); }
+
+    /* ─── PANEL IZQUIERDO: FORMULARIO ─────────────────────────────────────────── */
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      overflow-y: auto;
+    }
+
+    aside h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--bg);
+      transition: border-color 0.15s;
+      resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .btn {
+      padding: 0.65rem 1rem;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-danger  { background: var(--danger); color: #fff; }
+    .btn-ghost   { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn:hover   { opacity: 0.85; }
+
+    .form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    /* ─── MODO: indicador visual del estado del formulario ─────────────────────── */
+    .mode-badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-family: var(--mono);
+    }
+    .mode-create { background: var(--success-light); color: var(--success); }
+    .mode-edit   { background: var(--accent-light);  color: var(--accent);  }
+
+    /* ─── PANEL DERECHO ───────────────────────────────────────────────────────── */
+    main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ─── BARRA DE HERRAMIENTAS ───────────────────────────────────────────────── */
+    .toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .toolbar input {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      background: var(--bg);
+    }
+    .toolbar input:focus { outline: none; border-color: var(--accent); }
+    #total-count {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ─── TABLA ────────────────────────────────────────────────────────────────── */
+    .table-wrap {
+      overflow-y: auto;
+      flex: 1;
+      padding: 1rem 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    thead th {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr {
+      border-bottom: 1px solid #f0ece3;
+      transition: background 0.12s;
+    }
+    tbody tr:hover { background: var(--accent-light); }
+    tbody tr.selected { background: #eff6ff; }
+    tbody td { padding: 0.7rem 0.75rem; vertical-align: middle; }
+
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-family: var(--mono);
+    }
+    .tag-trabajo  { background: #fef9c3; color: #92400e; }
+    .tag-personal { background: #ede9fe; color: #5b21b6; }
+    .tag-estudio  { background: #dcfce7; color: #166534; }
+
+    .row-actions { display: flex; gap: 0.4rem; }
+    .row-actions button {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.72rem;
+      font-family: var(--mono);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+      transition: background 0.12s;
+    }
+    .row-actions .edit-btn:hover  { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+    .row-actions .del-btn:hover   { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+
+    /* ─── TOAST (notificación) ──────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+    }
+    #toast.show { opacity: 1; }
+    #toast.success { background: var(--success); }
+    #toast.error   { background: var(--danger);  }
+
+    /* ─── LOG DE API (para ver qué pasa por debajo) ──────────────────────────── */
+    #api-log {
+      background: #111;
+      color: #7ee787;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.75rem 1.5rem;
+      height: 90px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      border-top: 2px solid var(--border);
+    }
+    #api-log p { margin: 0.1rem 0; white-space: pre; }
+    #api-log .log-get    { color: #79c0ff; }
+    #api-log .log-post   { color: #7ee787; }
+    #api-log .log-put    { color: #ffa657; }
+    #api-log .log-delete { color: #ff7b72; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     CABECERA
+══════════════════════════════════════════════════════════════════════════════ -->
+<header>
+  <h1>CRUD SPA — Aprende lo básico</h1>
+  <span>JavaScript · API simulada · Sin frameworks</span>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     PANEL IZQUIERDO — FORMULARIO
+══════════════════════════════════════════════════════════════════════════════ -->
+<aside>
+  <h2>Formulario <span id="mode-badge" class="mode-badge mode-create">CREATE</span></h2>
+
+  <!-- Campo: nombre -->
+  <div class="form-group">
+    <label>nombre *</label>
+    <input id="f-nombre" type="text" placeholder="Ej: Aprender JavaScript" />
+  </div>
+
+  <!-- Campo: descripción -->
+  <div class="form-group">
+    <label>descripción</label>
+    <textarea id="f-desc" rows="3" placeholder="Detalles opcionales..."></textarea>
+  </div>
+
+  <!-- Campo: categoría -->
+  <div class="form-group">
+    <label>categoría</label>
+    <select id="f-cat">
+      <option value="trabajo">trabajo</option>
+      <option value="personal">personal</option>
+      <option value="estudio">estudio</option>
+    </select>
+  </div>
+
+  <!-- Botones de acción -->
+  <div class="form-actions">
+    <button class="btn btn-primary" onclick="handleSubmit()">💾 Guardar</button>
+    <button class="btn btn-ghost"   onclick="resetForm()">✕ Cancelar</button>
+  </div>
+
+  <!-- ─── EXPLICACIÓN DE LA API ─────────────────────────────────────────────── -->
+  <div style="margin-top:auto; font-size:0.78rem; color:var(--muted); line-height:1.7;">
+    <strong style="color:var(--text); display:block; margin-bottom:0.4rem;">Métodos HTTP usados:</strong>
+    <span style="color:#79c0ff">GET    /tareas</span> — leer todas<br>
+    <span style="color:#79c0ff">GET    /tareas/:id</span> — leer una<br>
+    <span style="color:#7ee787">POST   /tareas</span> — crear<br>
+    <span style="color:#ffa657">PUT    /tareas/:id</span> — editar<br>
+    <span style="color:#ff7b72">DELETE /tareas/:id</span> — borrar
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     PANEL DERECHO — LISTA
+══════════════════════════════════════════════════════════════════════════════ -->
+<main>
+  <!-- Barra de búsqueda -->
+  <div class="toolbar">
+    <input id="search" type="text" placeholder="🔍  buscar tareas..." oninput="renderTable()" />
+    <span id="total-count"></span>
+  </div>
+
+  <!-- Tabla de registros -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#id</th>
+          <th>nombre</th>
+          <th>descripción</th>
+          <th>categoría</th>
+          <th>creado</th>
+          <th>acciones</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- LOG de API (consola visible) -->
+  <div id="api-log">
+    <p style="color:#888">// Log de peticiones a la API — los verás aparecer aquí cada vez que hagas una acción</p>
+  </div>
+</main>
+
+<!-- Toast de notificación -->
+<div id="toast"></div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ─────────────────────────────────────────────────────────────────────────────
+     Estructura:
+       1. API (mock)       — simula un servidor real con todos los métodos REST
+       2. Estado           — la "memoria" de nuestra SPA
+       3. Render           — dibuja la tabla en pantalla
+       4. Formulario       — manejo de create / update
+       5. Acciones de fila — edit y delete
+       6. Búsqueda         — filtrado en tiempo real
+       7. Utilidades       — toast, log, helpers
+       8. Inicio           — carga inicial
+══════════════════════════════════════════════════════════════════════════════ -->
+<script>
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   1. API SIMULADA (Mock API)
+   ─────────────────────────────────────────────────────────────────────────────
+   En una app real aquí usarías fetch() hacia un servidor.
+   Aquí emulamos eso con funciones async que devuelven Promesas,
+   exactamente como lo haría fetch(). Los datos viven en memoria (array).
+
+   Cada método refleja un endpoint REST:
+     GET    /tareas       → api.getAll()
+     GET    /tareas/:id   → api.getById(id)
+     POST   /tareas       → api.create(datos)
+     PUT    /tareas/:id   → api.update(id, datos)
+     DELETE /tareas/:id   → api.remove(id)
+───────────────────────────────────────────────────────────────────────────── */
+
+const api = (() => {
+  // Base de datos en memoria (simula la base de datos del servidor)
+  let db = [
+    { id: 1, nombre: "Aprender JavaScript",   descripcion: "Variables, funciones, DOM y eventos",    categoria: "estudio",  creado: "2025-01-10" },
+    { id: 2, nombre: "Revisar proyecto Alpha", descripcion: "Reunión con el equipo a las 10am",       categoria: "trabajo",  creado: "2025-01-11" },
+    { id: 3, nombre: "Comprar víveres",        descripcion: "Arroz, pollo, frutas y verduras",        categoria: "personal", creado: "2025-01-12" },
+    { id: 4, nombre: "Leer Clean Code",        descripcion: "Capítulos 4 y 5 esta semana",            categoria: "estudio",  creado: "2025-01-13" },
+  ];
+
+  let nextId = 5; // Contador de IDs (un servidor real usaría autoincrement)
+
+  // Simula el delay de red para que parezca real (200ms)
+  const delay = () => new Promise(r => setTimeout(r, 200));
+
+  return {
+
+    // GET /tareas — Devuelve todos los registros
+    async getAll() {
+      await delay();
+      logApi("GET", "/tareas", `→ ${db.length} registros`);
+      return [...db]; // Devuelve copia para no mutar el original
+    },
+
+    // GET /tareas/:id — Devuelve un registro por ID
+    async getById(id) {
+      await delay();
+      const item = db.find(t => t.id === id);
+      if (!item) throw new Error(`No encontrado: id=${id}`);
+      logApi("GET", `/tareas/${id}`, `→ "${item.nombre}"`);
+      return { ...item };
+    },
+
+    // POST /tareas — Crea un nuevo registro
+    async create(datos) {
+      await delay();
+      // Validación básica (el servidor también validaría)
+      if (!datos.nombre?.trim()) throw new Error("El nombre es obligatorio");
+
+      const nuevo = {
+        id: nextId++,
+        nombre:      datos.nombre.trim(),
+        descripcion: datos.descripcion?.trim() || "",
+        categoria:   datos.categoria || "personal",
+        creado:      new Date().toISOString().slice(0, 10),
+      };
+      db.push(nuevo);
+      logApi("POST", "/tareas", `→ creado id=${nuevo.id} "${nuevo.nombre}"`);
+      return { ...nuevo };
+    },
+
+    // PUT /tareas/:id — Reemplaza un registro completo
+    async update(id, datos) {
+      await delay();
+      const idx = db.findIndex(t => t.id === id);
+      if (idx === -1) throw new Error(`No encontrado: id=${id}`);
+      if (!datos.nombre?.trim()) throw new Error("El nombre es obligatorio");
+
+      db[idx] = {
+        ...db[idx],               // conserva campos que no cambian (id, creado)
+        nombre:      datos.nombre.trim(),
+        descripcion: datos.descripcion?.trim() || "",
+        categoria:   datos.categoria || "personal",
+      };
+      logApi("PUT", `/tareas/${id}`, `→ actualizado "${db[idx].nombre}"`);
+      return { ...db[idx] };
+    },
+
+    // DELETE /tareas/:id — Elimina un registro
+    async remove(id) {
+      await delay();
+      const idx = db.findIndex(t => t.id === id);
+      if (idx === -1) throw new Error(`No encontrado: id=${id}`);
+      const nombre = db[idx].nombre;
+      db.splice(idx, 1);
+      logApi("DELETE", `/tareas/${id}`, `→ eliminado "${nombre}"`);
+      return { ok: true };
+    },
+
+  };
+})(); // IIFE: función que se ejecuta inmediatamente y devuelve el objeto api
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   2. ESTADO DE LA SPA
+   ─────────────────────────────────────────────────────────────────────────────
+   Una SPA mantiene el "estado" en variables JavaScript.
+   Cuando el estado cambia → volvemos a dibujar la pantalla (renderTable).
+───────────────────────────────────────────────────────────────────────────── */
+
+const state = {
+  tareas:    [],   // Array con todos los registros (cargados desde la API)
+  editingId: null, // null = modo CREATE | número = modo EDIT (id que se está editando)
+};
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   3. RENDER — Dibuja la tabla en pantalla
+   ─────────────────────────────────────────────────────────────────────────────
+   Esta función toma state.tareas, aplica el filtro de búsqueda
+   y regenera el HTML de la tabla. Se llama cada vez que cambia algo.
+───────────────────────────────────────────────────────────────────────────── */
+
+function renderTable() {
+  const query   = document.getElementById("search").value.toLowerCase();
+  const tbody   = document.getElementById("table-body");
+  const counter = document.getElementById("total-count");
+
+  // Filtra localmente (en una app real podrías filtrar desde la API)
+  const filtradas = state.tareas.filter(t =>
+    t.nombre.toLowerCase().includes(query) ||
+    t.descripcion.toLowerCase().includes(query) ||
+    t.categoria.toLowerCase().includes(query)
+  );
+
+  counter.textContent = `${filtradas.length} de ${state.tareas.length} tareas`;
+
+  // Si no hay resultados, mostramos un mensaje
+  if (filtradas.length === 0) {
+    tbody.innerHTML = `
+      <tr><td colspan="6">
+        <div class="empty-state">Sin resultados. ¡Crea tu primera tarea!</div>
+      </td></tr>`;
+    return;
+  }
+
+  // Construye las filas de la tabla con template literals
+  tbody.innerHTML = filtradas.map(tarea => `
+    <tr class="${state.editingId === tarea.id ? 'selected' : ''}">
+      <td><code style="font-size:0.75rem; color:var(--muted)">#${tarea.id}</code></td>
+      <td style="font-weight:500; max-width:160px">${escapeHtml(tarea.nombre)}</td>
+      <td style="color:var(--muted); max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">
+        ${escapeHtml(tarea.descripcion) || '—'}
+      </td>
+      <td><span class="tag tag-${tarea.categoria}">${tarea.categoria}</span></td>
+      <td style="font-family:var(--mono); font-size:0.75rem; color:var(--muted)">${tarea.creado}</td>
+      <td>
+        <div class="row-actions">
+          <button class="edit-btn" onclick="startEdit(${tarea.id})">editar</button>
+          <button class="del-btn"  onclick="deleteTarea(${tarea.id})">borrar</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   4. FORMULARIO — Create y Update
+   ─────────────────────────────────────────────────────────────────────────────
+   handleSubmit() decide si llamar a api.create() o api.update()
+   basándose en state.editingId.
+───────────────────────────────────────────────────────────────────────────── */
+
+async function handleSubmit() {
+  // Leemos los valores del formulario
+  const datos = {
+    nombre:      document.getElementById("f-nombre").value,
+    descripcion: document.getElementById("f-desc").value,
+    categoria:   document.getElementById("f-cat").value,
+  };
+
+  try {
+    if (state.editingId === null) {
+      // ── CREATE (POST) ──────────────────────────────────────────────────────
+      const nueva = await api.create(datos);
+      state.tareas.push(nueva);            // añade al estado local
+      showToast("✓ Tarea creada", "success");
+
+    } else {
+      // ── UPDATE (PUT) ───────────────────────────────────────────────────────
+      const actualizada = await api.update(state.editingId, datos);
+      // Reemplaza el registro en el array local
+      const idx = state.tareas.findIndex(t => t.id === state.editingId);
+      state.tareas[idx] = actualizada;
+      showToast("✓ Tarea actualizada", "success");
+    }
+
+    resetForm();   // limpia formulario y vuelve a modo CREATE
+    renderTable(); // redibuja la tabla
+
+  } catch (err) {
+    showToast("✗ " + err.message, "error");
+  }
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   5. ACCIONES DE FILA — Editar y Borrar
+───────────────────────────────────────────────────────────────────────────── */
+
+// EDIT — Carga los datos de un registro en el formulario
+async function startEdit(id) {
+  try {
+    const tarea = await api.getById(id); // GET /tareas/:id
+
+    // Rellena el formulario con los datos existentes
+    document.getElementById("f-nombre").value = tarea.nombre;
+    document.getElementById("f-desc").value   = tarea.descripcion;
+    document.getElementById("f-cat").value    = tarea.categoria;
+
+    // Cambia el estado a modo EDIT
+    state.editingId = id;
+    document.getElementById("mode-badge").textContent  = "EDIT";
+    document.getElementById("mode-badge").className    = "mode-badge mode-edit";
+
+    renderTable(); // actualiza el highlight de fila seleccionada
+
+  } catch (err) {
+    showToast("✗ " + err.message, "error");
+  }
+}
+
+// DELETE — Elimina un registro
+async function deleteTarea(id) {
+  // Confirmación antes de borrar (buena práctica de UX)
+  if (!confirm("¿Borrar esta tarea? No se puede deshacer.")) return;
+
+  try {
+    await api.remove(id); // DELETE /tareas/:id
+
+    // Elimina del estado local
+    state.tareas = state.tareas.filter(t => t.id !== id);
+
+    // Si estábamos editando ese registro, limpiamos el formulario
+    if (state.editingId === id) resetForm();
+
+    showToast("✓ Tarea eliminada", "success");
+    renderTable();
+
+  } catch (err) {
+    showToast("✗ " + err.message, "error");
+  }
+}
+
+// Restablece el formulario y vuelve a modo CREATE
+function resetForm() {
+  document.getElementById("f-nombre").value = "";
+  document.getElementById("f-desc").value   = "";
+  document.getElementById("f-cat").value    = "trabajo";
+
+  state.editingId = null;
+  document.getElementById("mode-badge").textContent = "CREATE";
+  document.getElementById("mode-badge").className   = "mode-badge mode-create";
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   7. UTILIDADES
+───────────────────────────────────────────────────────────────────────────── */
+
+// Muestra un toast (notificación temporal)
+function showToast(msg, tipo = "success") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className   = `show ${tipo}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = "", 2800);
+}
+
+// Agrega una línea al log de API en pantalla
+function logApi(method, endpoint, info = "") {
+  const log  = document.getElementById("api-log");
+  const cls  = { GET:"log-get", POST:"log-post", PUT:"log-put", DELETE:"log-delete" }[method] || "";
+  const hora  = new Date().toLocaleTimeString("es-CO");
+  const p     = document.createElement("p");
+  p.className = cls;
+  p.textContent = `[${hora}]  ${method.padEnd(6)}  ${endpoint.padEnd(20)}  ${info}`;
+  log.appendChild(p);
+  log.scrollTop = log.scrollHeight; // Hace scroll al final automáticamente
+}
+
+// Escapa caracteres HTML para prevenir XSS
+// (nunca insertes texto de usuarios directamente como innerHTML sin esto)
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   8. INICIO — Carga inicial de datos
+   ─────────────────────────────────────────────────────────────────────────────
+   Al cargar la página hacemos GET /tareas y pintamos la tabla.
+───────────────────────────────────────────────────────────────────────────── */
+
+async function init() {
+  try {
+    state.tareas = await api.getAll(); // GET /tareas
+    renderTable();
+  } catch (err) {
+    showToast("✗ Error al cargar: " + err.message, "error");
+  }
+}
+
+// Ejecuta init cuando el DOM esté listo
+document.addEventListener("DOMContentLoaded", init);
+
+</script>
+</body>
+</html>
